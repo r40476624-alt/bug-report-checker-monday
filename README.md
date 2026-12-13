@@ -33,11 +33,16 @@ Local preview without monday.com: open `http://localhost:8301/?demo=item` or `?d
 
 1. Create a free developer account at monday.com (Developer Center).
 2. Create an app, add an **Item view** feature and a **Board view** feature.
-3. OAuth scopes: `boards:read` and `updates:write` (to post the checklist).
+3. OAuth scopes (set on app 13059945): `boards:read`, `assets:read`, `updates:read`, `updates:create` (to post the checklist).
 4. During development, point the features at a tunnel to `npm run dev`; for release,
    upload the `dist/` folder as the client-side build (monday code / Developer Center,
    see https://developer.monday.com/apps/docs/quickstart-deploy-your-first-app).
 5. Add the views to a test board (for example the monday dev "Bugs queue" template).
+
+## Deploying
+
+- Testing: Developer Center > Features > each view > Deployment > "Client-side code via zip file". Upload a zip of the *contents* of `dist/` (index.html at the root).
+- Release: `npx mapps init` once (paste your monday API token when asked; it is saved to `~/.mappsrc`, never in the repo), then `npm run deploy` (builds and pushes `dist/` to monday's CDN for app version 21584246).
 
 ## Notes
 
