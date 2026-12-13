@@ -1,7 +1,7 @@
 # Marketplace listing draft — Bug Report Checker
 
 **App name:** Bug Report Checker
-**Developer:** Ramsey Apps
+**Developer:** Ramsey Apps (individual developer, India)
 **Support:** r40476624@gmail.com (email only)
 **Category:** Software development / Productivity
 

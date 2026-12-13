@@ -3,7 +3,8 @@
 > Draft only. Ramsey Apps (Narasimharao Nekkadapu) must review and approve this text
 > before publishing. It is not legal advice.
 
-**Bug Report Checker for monday.com** ("the App") is provided by Ramsey Apps.
+**Bug Report Checker for monday.com** ("the App") is provided by Narasimharao Nekkadapu,
+an individual based in India, trading as Ramsey Apps ("we", "us"). Address: [full address in India].
 
 ## What data the App accesses
 

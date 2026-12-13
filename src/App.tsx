@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { buildUpdateHtml, checkBugReport, gradeText, type CheckResult } from "./checker";
 import { toBugReportInput, type MondayItem } from "./collect";
-import { fetchBoardItems, fetchItem, getContext, monday, postUpdate, type AppContext } from "./mondayApi";
+import { BOARD_ITEM_LIMIT, fetchBoardItems, fetchItem, getContext, monday, postUpdate, type AppContext } from "./mondayApi";
 
 function ScoreBadge({ result }: { result: CheckResult }) {
   return (
@@ -84,9 +84,16 @@ function BoardView({ boardId }: { boardId: string | number }) {
   const [items, setItems] = useState<MondayItem[] | null>(null);
   const [error, setError] = useState("");
   const [onlyGaps, setOnlyGaps] = useState(true);
+  const [truncated, setTruncated] = useState(false);
 
   useEffect(() => {
-    fetchBoardItems(boardId).then(setItems, (e: Error) => setError(e.message));
+    fetchBoardItems(boardId).then(
+      (res) => {
+        setItems(res.items);
+        setTruncated(res.truncated);
+      },
+      (e: Error) => setError(e.message)
+    );
   }, [boardId]);
 
   if (error) return <p className="error">Could not read this board: {error}</p>;
@@ -106,6 +113,7 @@ function BoardView({ boardId }: { boardId: string | number }) {
           <p className="muted">
             {rows.length} items, average score {avg}. {rows.filter((r) => r.result.grade === "ready").length} ready for triage.
           </p>
+          {truncated && <p className="muted">Showing the first {BOARD_ITEM_LIMIT} items on this board.</p>}
         </div>
         <label className="toggle">
           <input type="checkbox" checked={onlyGaps} onChange={(e) => setOnlyGaps(e.target.checked)} /> Only reports with gaps

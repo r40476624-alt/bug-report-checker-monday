@@ -16,13 +16,13 @@ The plan, breakeven and pricing are in [`docs/PLAN.md`](docs/PLAN.md).
 | `src/App.tsx` | Item view and board view UI |
 | `src/demo.ts` | Sample data for local preview |
 | `test/` | Unit tests (Vitest) |
-| `docs/` | Plan, listing copy, privacy policy draft |
+| `docs/` | Plan, listing copy, privacy policy and terms drafts |
 
 ## Commands
 
 ```bash
 npm install
-npm test          # 12 unit tests
+npm test          # unit tests
 npm run build     # typecheck + production build into dist/
 npm run dev       # local server on port 8301
 ```
@@ -43,5 +43,5 @@ Local preview without monday.com: open `http://localhost:8301/?demo=item` or `?d
 
 - `monday-sdk-js` v1 removed `monday.api()`; all GraphQL goes through
   `@mondaydotcomorg/api`'s `SeamlessApiClient`, which needs no token inside monday.
-- The board view reads the first 100 items. Pagination with `cursor` is a v1.1 task.
+- The board view follows `items_page` cursors and scans up to 500 items per board.
 - Custom actions (automation recipes) are being deprecated by monday, so v1 has no backend.

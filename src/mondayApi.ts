@@ -5,6 +5,7 @@ import mondaySdk from "monday-sdk-js";
 import { SeamlessApiClient } from "@mondaydotcomorg/api";
 import type { MondayItem } from "./collect";
 import { DEMO_ITEMS, demoMode } from "./demo";
+import { collectPages, type Page, type PaginatedResult } from "./paginate";
 
 export const monday = mondaySdk();
 const api = new SeamlessApiClient();
@@ -47,14 +48,30 @@ export async function fetchItem(itemId: string | number): Promise<MondayItem | n
   return data.items[0] ?? null;
 }
 
-/** First page of a board's items (up to 100) for the board view. */
-export async function fetchBoardItems(boardId: string | number): Promise<MondayItem[]> {
-  if (demoMode()) return DEMO_ITEMS;
-  const data = await gql<{ boards: Array<{ items_page: { items: MondayItem[] } }> }>(
-    `query ($ids: [ID!]) { boards(ids: $ids) { items_page(limit: 100) { items { ${ITEM_FIELDS} } } } }`,
-    { ids: [String(boardId)] }
+/** Most boards fit in one or two pages; cap the scan so big boards stay fast. */
+export const BOARD_ITEM_LIMIT = 500;
+const PAGE_SIZE = 100;
+
+/** A board's items, following cursors up to BOARD_ITEM_LIMIT. */
+export async function fetchBoardItems(boardId: string | number): Promise<PaginatedResult<MondayItem>> {
+  if (demoMode()) return { items: DEMO_ITEMS, truncated: false };
+  return collectPages<MondayItem>(
+    async () => {
+      const data = await gql<{ boards: Array<{ items_page: Page<MondayItem> }> }>(
+        `query ($ids: [ID!], $limit: Int!) { boards(ids: $ids) { items_page(limit: $limit) { cursor items { ${ITEM_FIELDS} } } } }`,
+        { ids: [String(boardId)], limit: PAGE_SIZE }
+      );
+      return data.boards[0]?.items_page ?? { items: [], cursor: null };
+    },
+    async (cursor) => {
+      const data = await gql<{ next_items_page: Page<MondayItem> }>(
+        `query ($cursor: String!, $limit: Int!) { next_items_page(cursor: $cursor, limit: $limit) { cursor items { ${ITEM_FIELDS} } } }`,
+        { cursor, limit: PAGE_SIZE }
+      );
+      return data.next_items_page;
+    },
+    BOARD_ITEM_LIMIT
   );
-  return data.boards[0]?.items_page.items ?? [];
 }
 
 export async function postUpdate(itemId: string | number, body: string): Promise<void> {

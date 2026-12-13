@@ -58,7 +58,7 @@ With a 14-day free trial. Pricing versions are reviewed by monday within 72 busi
 
 ## Roadmap
 
-1. **Done:** scoring rules + tests, item view, board view, demo mode, listing draft.
+1. **Done:** scoring rules + tests, item view, board view with pagination (up to 500 items), demo mode, listing, privacy and terms drafts.
 2. **Next (you: 10 minutes):** create a free monday developer account with r40476624@gmail.com.
 3. Search the monday marketplace for "bug report", "report quality", "checklist" and note any direct competitors (could not be checked from outside an account).
 4. Create the app in the Developer Center, add the **Item view** and **Board view** features, upload `dist/`, test on a monday dev "Bugs queue" board.
@@ -67,9 +67,17 @@ With a 14-day free trial. Pricing versions are reviewed by monday within 72 busi
 7. Submit: listing, privacy policy, terms, support email. Then register as vendor + Payoneer.
 8. v1.1: per-board settings (custom rules, weights, minimum score), automatic check through monday workflows.
 
-## Decisions only you can make
+## Seller details (decided 13 Dec 2026)
 
-1. **Vendor registration (legal/tax):** monday asks for a business name, address and tax ID, and a Payoneer account for payouts. Which ID to use for Ramsey Apps (PAN, GST or other) is your call.
-2. **Privacy policy and terms:** draft in `PRIVACY_DRAFT.md`. You may reuse the Ramsey Apps documents you wrote for Atlassian, adapted for monday.
-3. **Pricing** above.
-4. Whether I push this code to a private GitHub repo under r40476624-alt.
+- Seller: **Narasimharao Nekkadapu, an individual** (not a company), trading as **Ramsey Apps**.
+- Sold from **India** to customers worldwide through the monday.com marketplace.
+- Vendor form: legal name = your own name; display name = Ramsey Apps; tax ID = **PAN**; full Indian address.
+- US tax form: W-8BEN (individual), PAN as the foreign tax ID. Payouts via Payoneer to your bank.
+- GST: not registered for now; revisit when total Atlassian + monday income nears ₹20 lakh a year, or earlier if your CA recommends a GSTIN for zero-rated export invoices.
+- Monthly invoice to monday in your name, trading as Ramsey Apps, with PAN.
+
+## Still open for you
+
+1. **Privacy policy and terms:** drafts in `PRIVACY_DRAFT.md` and `TERMS_DRAFT.md`. Review before publishing.
+2. **Pricing** above.
+3. Create the empty private GitHub repo `bug-report-checker-monday` so the code can be pushed.
