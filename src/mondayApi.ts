@@ -6,6 +6,7 @@ import { SeamlessApiClient } from "@mondaydotcomorg/api";
 import type { MondayItem } from "./collect";
 import { DEMO_ITEMS, demoMode } from "./demo";
 import { collectPages, type Page, type PaginatedResult } from "./paginate";
+import { unwrapGraphQL } from "./unwrap";
 
 export const monday = mondaySdk();
 const api = new SeamlessApiClient();
@@ -28,7 +29,8 @@ const ITEM_FIELDS = `
 
 async function gql<T>(query: string, variables: Record<string, unknown>): Promise<T> {
   // Throws SeamlessApiClientError on GraphQL errors (default error policy).
-  return api.request<T>(query, variables);
+  // Inside monday the client resolves with { data: <GraphQL data>, ... }, despite its type.
+  return unwrapGraphQL<T>(await api.request<unknown>(query, variables));
 }
 
 export async function getContext(): Promise<AppContext> {
