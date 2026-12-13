@@ -59,9 +59,9 @@ With a 14-day free trial. Pricing versions are reviewed by monday within 72 busi
 ## Roadmap
 
 1. **Done:** scoring rules + tests, item view, board view with pagination (up to 500 items), demo mode, listing, privacy and terms drafts.
-2. **Next (you: 10 minutes):** create a free monday developer account with r40476624@gmail.com.
-3. Search the monday marketplace for "bug report", "report quality", "checklist" and note any direct competitors (could not be checked from outside an account).
-4. Create the app in the Developer Center, add the **Item view** and **Board view** features, upload `dist/`, test on a monday dev "Bugs queue" board.
+2. **Done (13 Dec):** developer account, app "Bug Report Checker" (app ID 13059945, version 21584246), item view + board view features, OAuth scopes `boards:read`, `assets:read`, `updates:read`, `updates:create`.
+3. **Done (13 Dec): tested inside monday** on board "Bugs (Bug Report Checker test)" (ID 18444020214): board view lists 5 items sorted by score and opens item cards; item view scores 65/100 with the right gaps; "Ask reporter" posts the checklist as an update. Found and fixed one bug (API response unwrap).
+4. **Still to check:** search the monday marketplace for "bug report", "report quality", "checklist" to note direct competitors.
 5. Switch UI components to monday's Vibe design system (review checks UI consistency).
 6. Seat-based plan gating + trial handling.
 7. Submit: listing, privacy policy, terms, support email. Then register as vendor + Payoneer.
