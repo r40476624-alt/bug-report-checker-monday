@@ -1,0 +1,47 @@
+# Bug Report Checker for monday.com (Ramsey Apps)
+
+A client-side monday.com app that scores bug reports out of 100 and asks reporters for
+missing details. Two features: an **Item view** (score + checklist + "ask reporter" button)
+and a **Board view** (all reports sorted by score).
+
+The plan, breakeven and pricing are in [`docs/PLAN.md`](docs/PLAN.md).
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `src/checker.ts` | Scoring rules (pure TypeScript, no monday calls; reusable in the Jira app) |
+| `src/collect.ts` | Turns a monday GraphQL item into checker input |
+| `src/mondayApi.ts` | Context via `monday-sdk-js`, GraphQL via `SeamlessApiClient` |
+| `src/App.tsx` | Item view and board view UI |
+| `src/demo.ts` | Sample data for local preview |
+| `test/` | Unit tests (Vitest) |
+| `docs/` | Plan, listing copy, privacy policy draft |
+
+## Commands
+
+```bash
+npm install
+npm test          # 12 unit tests
+npm run build     # typecheck + production build into dist/
+npm run dev       # local server on port 8301
+```
+
+Local preview without monday.com: open `http://localhost:8301/?demo=item` or `?demo=board`.
+
+## Running inside monday.com
+
+1. Create a free developer account at monday.com (Developer Center).
+2. Create an app, add an **Item view** feature and a **Board view** feature.
+3. OAuth scopes: `boards:read` and `updates:write` (to post the checklist).
+4. During development, point the features at a tunnel to `npm run dev`; for release,
+   upload the `dist/` folder as the client-side build (monday code / Developer Center,
+   see https://developer.monday.com/apps/docs/quickstart-deploy-your-first-app).
+5. Add the views to a test board (for example the monday dev "Bugs queue" template).
+
+## Notes
+
+- `monday-sdk-js` v1 removed `monday.api()`; all GraphQL goes through
+  `@mondaydotcomorg/api`'s `SeamlessApiClient`, which needs no token inside monday.
+- The board view reads the first 100 items. Pagination with `cursor` is a v1.1 task.
+- Custom actions (automation recipes) are being deprecated by monday, so v1 has no backend.
