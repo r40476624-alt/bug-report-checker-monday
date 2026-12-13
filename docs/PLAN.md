@@ -61,11 +61,17 @@ With a 14-day free trial. Pricing versions are reviewed by monday within 72 busi
 1. **Done:** scoring rules + tests, item view, board view with pagination (up to 500 items), demo mode, listing, privacy and terms drafts.
 2. **Done (13 Dec):** developer account, app "Bug Report Checker" (app ID 13059945, version 21584246), item view + board view features, OAuth scopes `boards:read`, `assets:read`, `updates:read`, `updates:create`.
 3. **Done (13 Dec): tested inside monday** on board "Bugs (Bug Report Checker test)" (ID 18444020214): board view lists 5 items sorted by score and opens item cards; item view scores 65/100 with the right gaps; "Ask reporter" posts the checklist as an update. Found and fixed one bug (API response unwrap).
-4. **Still to check:** search the monday marketplace for "bug report", "report quality", "checklist" to note direct competitors.
+4. **Done (13 Dec): competitor check** on the public marketplace. "bug report" → 3 apps, none score report quality (Capture by SaaSJet = screenshot capture, 51 installs; Advanced Velocity Chart; TestBoard = test cases, 14). "ticket quality" → 0. "checklist" → 24 checklist/form apps; nearest idea is **Required Columns** (117 installs: forces columns to be filled, does not judge content). Typical install counts are tens to a few thousand, so the 100-installs-in-90-days kill rule is realistic, not easy.
 5. Switch UI components to monday's Vibe design system (review checks UI consistency).
 6. Seat-based plan gating + trial handling.
 7. Submit: listing, privacy policy, terms, support email. Then register as vendor + Payoneer.
 8. v1.1: per-board settings (custom rules, weights, minimum score), automatic check through monday workflows.
+
+## Risk found 13 Dec: monday's AI-code rule
+
+monday's submission guide says: new apps built primarily with no-code platforms or AI-generated "vibe code" are not eligible for marketplace approval. It does not define where the line is, and no monday staff answer exists on the community thread asking exactly this. This app was written largely by an AI assistant under Narasimharao's direction.
+
+Plan: (1) Narasimharao reads and owns the code (about 600 lines) and makes the next changes himself; (2) ask monday's app team in writing, describing honestly how it was built, before spending more hours on review-only work (Vibe UI, monetization). If the answer is no, the scoring core is reusable in the Jira app and the hours lost are about 6.
 
 ## Seller details (decided 13 Dec 2026)
 
