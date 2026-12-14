@@ -23,6 +23,13 @@ export interface SubscriptionStatus {
   notice: string;
 }
 
+/** View-only users can read scores but monday won't let them post updates. */
+export function applyViewOnly(status: SubscriptionStatus, isViewOnly?: boolean): SubscriptionStatus {
+  if (!isViewOnly) return status;
+  const note = "You have view-only access, so you can see scores but not post checklist updates.";
+  return { ...status, canWrite: false, notice: status.notice ? `${status.notice} ${note}` : note };
+}
+
 export function subscriptionStatus(sub?: AppSubscription | null): SubscriptionStatus {
   // No subscription in context: development account or monday handles access.
   if (!sub) return { state: "none", canWrite: true, notice: "" };

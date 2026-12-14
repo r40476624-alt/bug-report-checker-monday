@@ -8,10 +8,74 @@ import {
   fetchItem,
   getContext,
   monday,
+  openHelp,
   postUpdate,
+  reportValueCreated,
   type AppContext,
 } from "./mondayApi";
-import { subscriptionStatus, type SubscriptionStatus } from "./subscription";
+import { applyViewOnly, subscriptionStatus, type SubscriptionStatus } from "./subscription";
+
+type ViewKind = "item" | "board";
+
+const ONBOARDING: Record<ViewKind, string[]> = {
+  item: [
+    "The score (out of 100) checks this report for 7 things a developer needs to reproduce a bug.",
+    "Each red cross says exactly what to add, such as steps, expected and actual results, or environment.",
+    "Click \u201cAsk reporter for missing details\u201d to post a checklist update the reporter can follow.",
+  ],
+  board: [
+    "Every report on this board is scored out of 100, weakest first.",
+    "The Missing column shows what each report needs before triage.",
+    "Click a report to open it, then use the Bug Report Checker item view to ask the reporter for details.",
+  ],
+};
+
+function storageGet(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function storageSet(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    /* storage can be unavailable inside iframes; onboarding just shows again */
+  }
+}
+
+function Onboarding({ kind }: { kind: ViewKind }) {
+  const key = `brc-onboarding-done-${kind}`;
+  const [open, setOpen] = useState(() => storageGet(key) !== "1");
+  if (!open) return null;
+  return (
+    <div className="notice">
+      <AttentionBox
+        type="primary"
+        title="How Bug Report Checker works"
+        onClose={() => {
+          storageSet(key, "1");
+          setOpen(false);
+        }}
+      >
+        <ol className="steps">
+          {ONBOARDING[kind].map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ol>
+      </AttentionBox>
+    </div>
+  );
+}
+
+function HelpButton() {
+  return (
+    <Button kind="tertiary" size="small" onClick={openHelp}>
+      How to use
+    </Button>
+  );
+}
 
 function ScoreBadge({ result }: { result: CheckResult }) {
   return (
@@ -76,6 +140,7 @@ function ItemView({ itemId, sub }: { itemId: string | number; sub: SubscriptionS
     try {
       await postUpdate(itemId, buildUpdateHtml(result));
       setPosted(true);
+      reportValueCreated();
       monday.execute("notice", { message: "Checklist posted as an update", type: "success", timeout: 4000 });
     } catch (e) {
       setError((e as Error).message);
@@ -87,15 +152,19 @@ function ItemView({ itemId, sub }: { itemId: string | number; sub: SubscriptionS
   return (
     <div className="panel">
       <SubscriptionNotice status={sub} />
+      <Onboarding kind="item" />
       <header className="row">
         <ScoreBadge result={result} />
         <div>
           <Heading type="h3">{gradeText(result.grade)}</Heading>
           <Text type="text2" color="secondary">Report quality score out of 100</Text>
         </div>
-        <Button kind="tertiary" size="small" onClick={() => void load()}>
-          Re-check
-        </Button>
+        <div className="actions">
+          <HelpButton />
+          <Button kind="tertiary" size="small" onClick={() => void load()}>
+            Re-check
+          </Button>
+        </div>
       </header>
 
       <ul className="rules">
@@ -156,6 +225,7 @@ function BoardView({ boardId, sub }: { boardId: string | number; sub: Subscripti
   return (
     <div className="panel">
       <SubscriptionNotice status={sub} />
+      <Onboarding kind="board" />
       <header className="row">
         <div>
           <Heading type="h3">Bug report quality</Heading>
@@ -166,7 +236,10 @@ function BoardView({ boardId, sub }: { boardId: string | number; sub: Subscripti
             <Text type="text2" color="secondary">Showing the first {BOARD_ITEM_LIMIT} items on this board.</Text>
           )}
         </div>
-        <Checkbox label="Only reports with gaps" checked={onlyGaps} onChange={(e) => setOnlyGaps(e.target.checked)} />
+        <div className="actions">
+          <HelpButton />
+          <Checkbox label="Only reports with gaps" checked={onlyGaps} onChange={(e) => setOnlyGaps(e.target.checked)} />
+        </div>
       </header>
       <table>
         <thead>
@@ -216,7 +289,7 @@ export default function App() {
     document.body.dataset.theme = theme;
   }, [theme]);
 
-  const sub = subscriptionStatus(ctx?.subscription);
+  const sub = applyViewOnly(subscriptionStatus(ctx?.subscription), ctx?.user?.isViewOnly);
   let content: JSX.Element;
   if (!ctx) content = <Loading text="Loading…" />;
   else if (ctx.itemId) content = <ItemView itemId={ctx.itemId} sub={sub} />;

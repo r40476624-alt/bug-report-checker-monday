@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { subscriptionStatus } from "../src/subscription";
+import { applyViewOnly, subscriptionStatus } from "../src/subscription";
 
 const base = { plan_id: "seats", is_trial: false, days_left: 30 };
 
@@ -26,5 +26,20 @@ describe("subscriptionStatus", () => {
     expect(trial).toMatchObject({ state: "expired", canWrite: false });
     expect(trial.notice).toContain("free trial has ended");
     expect(subscriptionStatus({ ...base, days_left: -3 }).notice).toContain("subscription has ended");
+  });
+});
+
+describe("applyViewOnly", () => {
+  it("blocks posting and explains why for view-only users", () => {
+    const s = applyViewOnly(subscriptionStatus(undefined), true);
+    expect(s.canWrite).toBe(false);
+    expect(s.notice).toContain("view-only");
+  });
+  it("keeps the trial notice and adds the view-only note", () => {
+    const s = applyViewOnly(subscriptionStatus({ ...base, is_trial: true, days_left: 5 }), true);
+    expect(s.notice).toBe("Free trial: 5 days left. You have view-only access, so you can see scores but not post checklist updates.");
+  });
+  it("changes nothing for normal users", () => {
+    expect(applyViewOnly(subscriptionStatus(base), false)).toEqual(subscriptionStatus(base));
   });
 });

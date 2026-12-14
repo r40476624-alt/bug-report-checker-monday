@@ -8,6 +8,23 @@ import { DEMO_ITEMS, demoMode } from "./demo";
 import { collectPages, type Page, type PaginatedResult } from "./paginate";
 import { unwrapGraphQL } from "./unwrap";
 import type { AppSubscription } from "./subscription";
+import { withRetry } from "./retry";
+
+export const HELP_URL = "https://r40476624-alt.github.io/bug-checker-site/monday/help.html";
+
+export function openHelp(): void {
+  if (demoMode()) {
+    window.open(HELP_URL, "_blank", "noopener");
+    return;
+  }
+  void monday.execute("openLinkInTab", { url: HELP_URL });
+}
+
+/** Tells monday the user got value (required by marketplace review). */
+export function reportValueCreated(): void {
+  if (demoMode()) return;
+  void monday.execute("valueCreatedForUser").catch(() => undefined);
+}
 
 export const monday = mondaySdk();
 const api = new SeamlessApiClient();
@@ -18,6 +35,7 @@ export interface AppContext {
   boardIds?: Array<number | string>;
   instanceType?: string; // "item_view" | "board_view" | ...
   theme?: string;
+  user?: { isViewOnly?: boolean; isGuest?: boolean; isAdmin?: boolean };
   /** Present once the app is monetized; absent in a development account. */
   subscription?: AppSubscription;
 }
@@ -33,7 +51,7 @@ const ITEM_FIELDS = `
 async function gql<T>(query: string, variables: Record<string, unknown>): Promise<T> {
   // Throws SeamlessApiClientError on GraphQL errors (default error policy).
   // Inside monday the client resolves with { data: <GraphQL data>, ... }, despite its type.
-  return unwrapGraphQL<T>(await api.request<unknown>(query, variables));
+  return unwrapGraphQL<T>(await withRetry(() => api.request<unknown>(query, variables)));
 }
 
 export async function getContext(): Promise<AppContext> {
