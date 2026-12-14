@@ -67,6 +67,9 @@ With a 14-day free trial. Pricing versions are reviewed by monday within 72 busi
 7. Submit: listing, privacy policy, terms, support email. Then register as vendor + Payoneer.
 8. v1.1: per-board settings (custom rules, weights, minimum score), automatic check through monday workflows.
 
+5. **Done (14 Dec):** Vibe design system UI, light/dark/black themes, trial notice + read-only when a subscription has ended. Retested in monday: board view (avg 43, 1 ready) and item view (65/100). Fixed: app's own checklist update was counted as report content; long item names overlapped.
+6. **Next:** public help/privacy/terms URLs, pricing submission, release upload via CLI (`npm run deploy`), submit with the AI-coding note in `SUBMISSION.md`.
+
 ## Risk found 13 Dec: monday's AI-code rule
 
 monday's submission guide says: new apps built primarily with no-code platforms or AI-generated "vibe code" are not eligible for marketplace approval. It does not define where the line is, and no monday staff answer exists on the community thread asking exactly this. This app was written largely by an AI assistant under Narasimharao's direction.
