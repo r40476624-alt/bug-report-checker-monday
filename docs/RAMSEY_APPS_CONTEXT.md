@@ -7,8 +7,18 @@ _Written 14 Dec 2026 so a new chat can pick up without re-asking. Keep it update
 - Narasimharao Nekkadapu, individual (not a company), India, trading as **Ramsey Apps**. PAN as tax ID; full Indian address is on the public site. Not GST-registered yet (revisit near ₹20 lakh/year total).
 - Entry-level software engineer: back end, APIs, data, QA, DevOps. About **2 hours a day**, from home.
 - **No calls, no going out, no freelancing, avoid legally risky areas** (e.g. scraping). He decides tax/legal matters; Claude leads the rest.
-- Sells to US/global customers through **marketplaces that bill customers and pay out to India**, so no sales calls are needed.
+- **Works from India, sells to the whole world**: target customers are teams in the US, Europe and everywhere else, reached through **global marketplaces that bill customers (in USD, handling their taxes) and pay out to India**, so no sales calls or local presence are needed. Prices are in USD; income is taxed in India.
 - GitHub: `r40476624-alt`. Email/support: r40476624@gmail.com. Mac (Apple silicon).
+
+## History (what happened, in order)
+
+1. **Early research (earlier chats):** looked at service and selling ideas: salons in the UK and US, Etsy, music teachers, wholesalers. All dropped because they needed calls, outreach or selling outside a marketplace.
+2. **Product 1, Jira (Dec 2026, about 12 Dec):** built "Bug Report Checker for Jira" on Atlassian Forge. Set up Ramsey Apps as an Atlassian Marketplace vendor with payouts to SBI. Built the public site `bug-checker-site` (product, support, privacy pages; address published there). Submitted; waiting for approval. Ruled out more Jira/Confluence micro-apps (crowded) and Bitbucket (small market).
+3. **Choosing product 2 (13 Dec):** compared monday.com, Apify, GitHub Marketplace and Shopify with real numbers. Picked **monday.com**: 250K+ customers, ~900 apps, monday bills customers and handles tax, developer keeps 100% of revenue until $200K lifetime, payouts via Payoneer. No direct competitor found ("bug report" search: 3 apps, none check report quality).
+4. **Building product 2 (13–14 Dec):** React/TypeScript client-side app (item view + board view), monday Vibe design components, light/dark themes, subscription/trial notice, view-only handling, rate-limit retry, in-app onboarding, 32 unit tests. Tested on a real monday board; fixed 2 bugs found only there.
+5. **Seller setup decided (13 Dec):** individual seller (not a company), PAN as tax ID, W-8BEN for US forms, monthly invoices to monday, no GST registration for now.
+6. **Found monday's AI-code rule (13 Dec):** apps built primarily with AI "vibe code" may not be eligible. Decision: submit anyway and disclose openly in the submission, asking how the rule applies.
+7. **Submitted to monday marketplace (14 Dec):** listing, graphics, help/pricing/privacy/terms pages under `bug-checker-site/monday/`, seat-based pricing ($9–$99/month by account size) with 14-day trial. Waiting for review (first reply within 72 business hours).
 
 ## Products so far
 
