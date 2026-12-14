@@ -11,6 +11,14 @@
 > end to end from a prompt and submitted as generated? If there is something specific your
 > reviewers look for (code ownership, tests, documentation, support), I'd be glad to know.
 
+## Public links (live 14 Dec)
+
+- Product page: https://r40476624-alt.github.io/bug-checker-site/monday/
+- Help / documentation: https://r40476624-alt.github.io/bug-checker-site/monday/help.html
+- Privacy policy: https://r40476624-alt.github.io/bug-checker-site/monday/privacy.html
+- Terms of use: https://r40476624-alt.github.io/bug-checker-site/monday/terms.html
+- Support: r40476624@gmail.com (reply within 2 business days, as monday's listing terms expect)
+
 ## What is ready (Claude)
 
 - App: item view + board view, monday Vibe components, light/dark/black themes.
@@ -21,9 +29,9 @@
 
 ## What only Narasimharao can do
 
-1. **Approve privacy policy and terms**, fill in your address and the governing-law clause.
-2. **Public URLs** for the help page, privacy policy and terms (the listing needs links). Option: add them to your public `bug-checker-site` GitHub Pages site. Your call.
-3. **Approve pricing**: seat-based, 14-day trial (required for seat-based apps), prices per seat bucket in USD.
+1. **Check the published privacy policy and terms** (links above). They use the same address as your Jira site and "laws of India" as governing law; tell Claude if either should change.
+2. (Done) Public URLs, in `monday/` on `bug-checker-site`.
+3. **Pricing** (working plan, can still change): seat-based, 14-day trial (required for seat-based apps), prices per seat bucket in USD.
 4. **Release upload with your API token**: `npx mapps init` (paste token), then `npm run deploy`.
 5. **Submit** the form in Developer Center → Distribute, choosing monday's Monetization as the pricing model, with the note above.
 6. After submission: create/connect **Payoneer**, register as **vendor** (email from Zip), answer the review board items.
