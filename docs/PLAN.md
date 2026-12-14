@@ -68,7 +68,8 @@ With a 14-day free trial. Pricing versions are reviewed by monday within 72 busi
 8. v1.1: per-board settings (custom rules, weights, minimum score), automatic check through monday workflows.
 
 5. **Done (14 Dec):** Vibe design system UI, light/dark/black themes, trial notice + read-only when a subscription has ended. Retested in monday: board view (avg 43, 1 ready) and item view (65/100). Fixed: app's own checklist update was counted as report content; long item names overlapped.
-6. **Next:** public help/privacy/terms URLs, pricing submission, release upload via CLI (`npm run deploy`), submit with the AI-coding note in `SUBMISSION.md`.
+6. **Done (14 Dec): submitted to the monday marketplace.** Version 1 promoted to live; listing, graphics, help/pricing/privacy/terms pages, monday monetization (seat-based, 14-day trial), AI-coding note in Additional Comments.
+7. **Waiting:** monday's first reply (within 72 business hours) on a review board; fix flagged items; then pricing setup, Payoneer and vendor registration (email from Zip).
 
 ## Risk found 13 Dec: monday's AI-code rule
 
