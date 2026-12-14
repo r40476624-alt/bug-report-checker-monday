@@ -29,8 +29,9 @@
 
 ## Remaining review-checklist steps (Developer Center)
 
-- Upload app icon (`listing-assets/app-icon-192.png`) in General settings.
-- Set the onboarding starting point (app has 2 features): Build → App onboarding.
+- (Done 14 Dec) App icon uploaded; short description set (54 chars).
+- (Done 14 Dec) Onboarding starting point: Bug Report Quality (board view).
+- (Done 14 Dec) Retested in monday: onboarding guide shows and stays closed after dismissing; How to use opens the help page; scores correct.
 - Promote v1 to live, then Distribute → Share app → Publish to get the `auth.monday.com` install link for the form.
 - Full app URL from the Basic Information tab goes in the form.
 - Uninstall and reinstall once to confirm the experience is the same.
