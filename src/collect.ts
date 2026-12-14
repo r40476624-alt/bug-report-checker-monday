@@ -30,6 +30,13 @@ function fileCount(col: MondayColumnValue): number {
   }
 }
 
+/** Updates posted by "Ask reporter for missing details" start with this. */
+export const CHECKLIST_PREFIX = "Bug Report Checker:";
+
+export function isOwnChecklist(text: string): boolean {
+  return text.trimStart().startsWith(CHECKLIST_PREFIX);
+}
+
 export function toBugReportInput(item: MondayItem): BugReportInput {
   const parts: string[] = [];
   let severity = "";
@@ -53,7 +60,9 @@ export function toBugReportInput(item: MondayItem): BugReportInput {
   }
 
   for (const u of item.updates ?? []) {
-    if (u.text_body) parts.push(u.text_body);
+    // Skip the app's own checklist updates: they name every check, so
+    // counting them would make any report look complete.
+    if (u.text_body && !isOwnChecklist(u.text_body)) parts.push(u.text_body);
     if (!item.assets) attachments += u.assets?.length ?? 0;
   }
 

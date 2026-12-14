@@ -1,3 +1,4 @@
+import { CHECKLIST_PREFIX } from "./collect";
 // Core rules for scoring a bug report. Pure functions, no monday.com calls,
 // so the same logic can be shared with the Jira (Forge) app later.
 
@@ -183,7 +184,7 @@ const escapeHtml = (s: string) =>
 
 /** HTML body for a monday.com update asking the reporter for missing info. */
 export function buildUpdateHtml(result: CheckResult): string {
-  const head = `<p><strong>Bug Report Checker: ${result.score}/100 (${gradeText(result.grade)})</strong></p>`;
+  const head = `<p><strong>${CHECKLIST_PREFIX} ${result.score}/100 (${gradeText(result.grade)})</strong></p>`;
   if (result.missing.length === 0) {
     return `${head}<p>This report has everything needed to start work.</p>`;
   }

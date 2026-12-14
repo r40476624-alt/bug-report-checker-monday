@@ -181,9 +181,9 @@ function BoardView({ boardId, sub }: { boardId: string | number; sub: Subscripti
             <tr key={item.id}>
               <td><ScoreBadge result={result} /></td>
               <td>
-                <Button kind="tertiary" size="small" onClick={() => monday.execute("openItemCard", { itemId: Number(item.id) })}>
+                <button className="item-link" onClick={() => monday.execute("openItemCard", { itemId: Number(item.id) })}>
                   {item.name}
-                </Button>
+                </button>
               </td>
               <td><Text type="text2" color="secondary" ellipsis={false}>{result.missing.map((m) => m.label).join(", ") || "Nothing"}</Text></td>
             </tr>

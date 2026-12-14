@@ -28,4 +28,10 @@ table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 th:first-child, td:first-child { width: 64px; }
 th:nth-child(2), td:nth-child(2) { width: 45%; }
 th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--layout-border-color); vertical-align: top; }
-td button { text-align: left; white-space: normal; height: auto; }
+td { overflow-wrap: anywhere; }
+.item-link {
+  background: none; border: 0; padding: 0; text-align: left; cursor: pointer;
+  color: var(--link-color); font: inherit; font-size: 14px;
+}
+.item-link:hover { text-decoration: underline; }
+.item-link:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }

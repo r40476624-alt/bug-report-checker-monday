@@ -101,6 +101,13 @@ describe("toBugReportInput", () => {
     expect(input.attachmentCount).toBe(2);
   });
 
+  it("ignores the app's own checklist updates", () => {
+    const own = { id: "u2", text_body: "Bug Report Checker: 65/100 (Needs more detail) Please add: Actual result, Environment (Chrome), Evidence https://x" };
+    const input = toBugReportInput({ ...item, updates: [own] });
+    expect(input.body).not.toContain("Bug Report Checker:");
+    expect(checkBugReport(input).results.find((r) => r.id === "actual")?.passed).toBe(false);
+  });
+
   it("ignores the workflow Status column for severity", () => {
     const input = toBugReportInput({ ...item, column_values: item.column_values.filter((c) => c.id !== "sev") });
     expect(input.severity).toBe("");
