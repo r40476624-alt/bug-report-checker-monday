@@ -1,17 +1,53 @@
 import { useCallback, useEffect, useState } from "react";
+import { AttentionBox, Button, Checkbox, Heading, Loader, Text, ThemeProvider } from "@vibe/core";
 import { buildUpdateHtml, checkBugReport, gradeText, type CheckResult } from "./checker";
 import { toBugReportInput, type MondayItem } from "./collect";
-import { BOARD_ITEM_LIMIT, fetchBoardItems, fetchItem, getContext, monday, postUpdate, type AppContext } from "./mondayApi";
+import {
+  BOARD_ITEM_LIMIT,
+  fetchBoardItems,
+  fetchItem,
+  getContext,
+  monday,
+  postUpdate,
+  type AppContext,
+} from "./mondayApi";
+import { subscriptionStatus, type SubscriptionStatus } from "./subscription";
 
 function ScoreBadge({ result }: { result: CheckResult }) {
   return (
-    <span className={`badge badge-${result.grade}`} title={gradeText(result.grade)}>
+    <span className={`badge badge-${result.grade}`} title={gradeText(result.grade)} aria-label={`Score ${result.score} of 100`}>
       {result.score}
     </span>
   );
 }
 
-function ItemView({ itemId }: { itemId: string | number }) {
+function Loading({ text }: { text: string }) {
+  return (
+    <div className="row panel">
+      <Loader size={24} />
+      <Text type="text2" color="secondary">{text}</Text>
+    </div>
+  );
+}
+
+function ErrorBox({ text }: { text: string }) {
+  return (
+    <div className="panel">
+      <AttentionBox type="negative" title="Something went wrong" text={text} />
+    </div>
+  );
+}
+
+function SubscriptionNotice({ status }: { status: SubscriptionStatus }) {
+  if (!status.notice) return null;
+  return (
+    <div className="notice">
+      <AttentionBox compact type={status.state === "expired" ? "warning" : "primary"} text={status.notice} />
+    </div>
+  );
+}
+
+function ItemView({ itemId, sub }: { itemId: string | number; sub: SubscriptionStatus }) {
   const [item, setItem] = useState<MondayItem | null>(null);
   const [error, setError] = useState("");
   const [posting, setPosting] = useState(false);
@@ -30,8 +66,8 @@ function ItemView({ itemId }: { itemId: string | number }) {
     void load();
   }, [load]);
 
-  if (error) return <p className="error">Could not read this item: {error}</p>;
-  if (!item) return <p className="muted">Checking this report…</p>;
+  if (error) return <ErrorBox text={`Could not read this item: ${error}`} />;
+  if (!item) return <Loading text="Checking this report…" />;
 
   const result = checkBugReport(toBugReportInput(item));
 
@@ -50,13 +86,16 @@ function ItemView({ itemId }: { itemId: string | number }) {
 
   return (
     <div className="panel">
+      <SubscriptionNotice status={sub} />
       <header className="row">
         <ScoreBadge result={result} />
         <div>
-          <h1>{gradeText(result.grade)}</h1>
-          <p className="muted">Report quality score out of 100</p>
+          <Heading type="h3">{gradeText(result.grade)}</Heading>
+          <Text type="text2" color="secondary">Report quality score out of 100</Text>
         </div>
-        <button className="link" onClick={() => void load()}>Re-check</button>
+        <Button kind="tertiary" size="small" onClick={() => void load()}>
+          Re-check
+        </Button>
       </header>
 
       <ul className="rules">
@@ -64,23 +103,31 @@ function ItemView({ itemId }: { itemId: string | number }) {
           <li key={r.id} className={r.passed ? "pass" : "fail"}>
             <span className="mark" aria-hidden>{r.passed ? "✓" : "✗"}</span>
             <div>
-              <strong>{r.label}</strong> <span className="muted">({r.weight})</span>
-              {!r.passed && <p className="fix">{r.fix}</p>}
+              <Text type="text1" element="span"><strong>{r.label}</strong></Text>{" "}
+              <Text type="text2" color="secondary" element="span">({r.weight})</Text>
+              {!r.passed && <Text type="text2" color="secondary" ellipsis={false}>{r.fix}</Text>}
             </div>
           </li>
         ))}
       </ul>
 
       {result.missing.length > 0 && (
-        <button className="primary" disabled={posting || posted} onClick={() => void onPost()}>
-          {posted ? "Posted" : posting ? "Posting…" : "Ask reporter for missing details"}
-        </button>
+        <Button
+          kind="primary"
+          onClick={() => void onPost()}
+          loading={posting}
+          disabled={!sub.canWrite || posted}
+          success={posted}
+          successText="Posted"
+        >
+          Ask reporter for missing details
+        </Button>
       )}
     </div>
   );
 }
 
-function BoardView({ boardId }: { boardId: string | number }) {
+function BoardView({ boardId, sub }: { boardId: string | number; sub: SubscriptionStatus }) {
   const [items, setItems] = useState<MondayItem[] | null>(null);
   const [error, setError] = useState("");
   const [onlyGaps, setOnlyGaps] = useState(true);
@@ -96,51 +143,62 @@ function BoardView({ boardId }: { boardId: string | number }) {
     );
   }, [boardId]);
 
-  if (error) return <p className="error">Could not read this board: {error}</p>;
-  if (!items) return <p className="muted">Checking reports on this board…</p>;
+  if (error) return <ErrorBox text={`Could not read this board: ${error}`} />;
+  if (!items) return <Loading text="Checking reports on this board…" />;
 
   const rows = items
     .map((item) => ({ item, result: checkBugReport(toBugReportInput(item)) }))
     .sort((a, b) => a.result.score - b.result.score);
   const shown = onlyGaps ? rows.filter((r) => r.result.grade !== "ready") : rows;
   const avg = rows.length ? Math.round(rows.reduce((s, r) => s + r.result.score, 0) / rows.length) : 0;
+  const ready = rows.filter((r) => r.result.grade === "ready").length;
 
   return (
     <div className="panel">
+      <SubscriptionNotice status={sub} />
       <header className="row">
         <div>
-          <h1>Bug report quality</h1>
-          <p className="muted">
-            {rows.length} items, average score {avg}. {rows.filter((r) => r.result.grade === "ready").length} ready for triage.
-          </p>
-          {truncated && <p className="muted">Showing the first {BOARD_ITEM_LIMIT} items on this board.</p>}
+          <Heading type="h3">Bug report quality</Heading>
+          <Text type="text2" color="secondary">
+            {rows.length} items, average score {avg}. {ready} ready for triage.
+          </Text>
+          {truncated && (
+            <Text type="text2" color="secondary">Showing the first {BOARD_ITEM_LIMIT} items on this board.</Text>
+          )}
         </div>
-        <label className="toggle">
-          <input type="checkbox" checked={onlyGaps} onChange={(e) => setOnlyGaps(e.target.checked)} /> Only reports with gaps
-        </label>
+        <Checkbox label="Only reports with gaps" checked={onlyGaps} onChange={(e) => setOnlyGaps(e.target.checked)} />
       </header>
       <table>
         <thead>
-          <tr><th>Score</th><th>Item</th><th>Missing</th></tr>
+          <tr>
+            <th><Text type="text2" color="secondary">Score</Text></th>
+            <th><Text type="text2" color="secondary">Item</Text></th>
+            <th><Text type="text2" color="secondary">Missing</Text></th>
+          </tr>
         </thead>
         <tbody>
           {shown.map(({ item, result }) => (
             <tr key={item.id}>
               <td><ScoreBadge result={result} /></td>
               <td>
-                <button className="link" onClick={() => monday.execute("openItemCard", { itemId: Number(item.id) })}>
+                <Button kind="tertiary" size="small" onClick={() => monday.execute("openItemCard", { itemId: Number(item.id) })}>
                   {item.name}
-                </button>
+                </Button>
               </td>
-              <td className="muted">{result.missing.map((m) => m.label).join(", ") || "Nothing"}</td>
+              <td><Text type="text2" color="secondary" ellipsis={false}>{result.missing.map((m) => m.label).join(", ") || "Nothing"}</Text></td>
             </tr>
           ))}
         </tbody>
       </table>
-      {shown.length === 0 && <p className="muted">Every report on this board is ready for triage.</p>}
+      {shown.length === 0 && (
+        <Text type="text2" color="secondary">Every report on this board is ready for triage.</Text>
+      )}
     </div>
   );
 }
+
+type Theme = "light" | "dark" | "black";
+const toTheme = (t?: string): Theme => (t === "dark" || t === "black" ? t : "light");
 
 export default function App() {
   const [ctx, setCtx] = useState<AppContext | null>(null);
@@ -153,13 +211,25 @@ export default function App() {
     };
   }, []);
 
+  const theme = toTheme(ctx?.theme);
   useEffect(() => {
-    document.body.dataset.theme = ctx?.theme ?? "light";
-  }, [ctx?.theme]);
+    document.body.dataset.theme = theme;
+  }, [theme]);
 
-  if (!ctx) return <p className="muted">Loading…</p>;
-  if (ctx.itemId) return <ItemView itemId={ctx.itemId} />;
-  const boardId = ctx.boardId ?? ctx.boardIds?.[0];
-  if (boardId) return <BoardView boardId={boardId} />;
-  return <p className="muted">Open this app from an item or a board in monday.com.</p>;
+  const sub = subscriptionStatus(ctx?.subscription);
+  let content: JSX.Element;
+  if (!ctx) content = <Loading text="Loading…" />;
+  else if (ctx.itemId) content = <ItemView itemId={ctx.itemId} sub={sub} />;
+  else if (ctx.boardId ?? ctx.boardIds?.[0]) content = <BoardView boardId={(ctx.boardId ?? ctx.boardIds?.[0])!} sub={sub} />;
+  else content = (
+    <div className="panel">
+      <Text type="text1" color="secondary">Open this app from an item or a board in monday.com.</Text>
+    </div>
+  );
+
+  return (
+    <ThemeProvider systemTheme={theme}>
+      <div className="app">{content}</div>
+    </ThemeProvider>
+  );
 }

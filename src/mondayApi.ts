@@ -7,6 +7,7 @@ import type { MondayItem } from "./collect";
 import { DEMO_ITEMS, demoMode } from "./demo";
 import { collectPages, type Page, type PaginatedResult } from "./paginate";
 import { unwrapGraphQL } from "./unwrap";
+import type { AppSubscription } from "./subscription";
 
 export const monday = mondaySdk();
 const api = new SeamlessApiClient();
@@ -17,6 +18,8 @@ export interface AppContext {
   boardIds?: Array<number | string>;
   instanceType?: string; // "item_view" | "board_view" | ...
   theme?: string;
+  /** Present once the app is monetized; absent in a development account. */
+  subscription?: AppSubscription;
 }
 
 const ITEM_FIELDS = `
@@ -35,8 +38,12 @@ async function gql<T>(query: string, variables: Record<string, unknown>): Promis
 
 export async function getContext(): Promise<AppContext> {
   const demo = demoMode();
-  if (demo === "item") return { itemId: DEMO_ITEMS[1].id, instanceType: "item_view" };
-  if (demo === "board") return { boardId: "demo", instanceType: "board_view" };
+  const theme = new URLSearchParams(window.location.search).get("theme") ?? "light";
+  const subscription = new URLSearchParams(window.location.search).has("trial")
+    ? { plan_id: "trial", is_trial: true, days_left: 11 }
+    : undefined;
+  if (demo === "item") return { itemId: DEMO_ITEMS[1].id, instanceType: "item_view", theme, subscription };
+  if (demo === "board") return { boardId: "demo", instanceType: "board_view", theme, subscription };
   const res = (await monday.get("context")) as { data: AppContext };
   return res.data;
 }
