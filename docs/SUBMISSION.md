@@ -27,6 +27,14 @@
 - Listing copy: `LISTING.md`. Help page text: `HELP.md`. Screenshots: `screens/`.
 - Privacy policy and terms drafts: `PRIVACY_DRAFT.md`, `TERMS_DRAFT.md`.
 
+## Remaining review-checklist steps (Developer Center)
+
+- Upload app icon (`listing-assets/app-icon-192.png`) in General settings.
+- Set the onboarding starting point (app has 2 features): Build → App onboarding.
+- Promote v1 to live, then Distribute → Share app → Publish to get the `auth.monday.com` install link for the form.
+- Full app URL from the Basic Information tab goes in the form.
+- Uninstall and reinstall once to confirm the experience is the same.
+
 ## What only Narasimharao can do
 
 1. **Check the published privacy policy and terms** (links above). They use the same address as your Jira site and "laws of India" as governing law; tell Claude if either should change.

@@ -5,9 +5,9 @@
 **Support:** r40476624@gmail.com (email only)
 **Category:** Software development / Productivity
 
-## Short description (one line)
+## Short description (54 of 60 characters)
 
-Score every bug report out of 100 and ask reporters for what's missing, before your team wastes time triaging it.
+Score bug reports and ask reporters for what's missing
 
 ## Long description
 
@@ -32,6 +32,8 @@ gaps listed next to each one. Great for triage meetings and QA leads.
 Works with monday dev bug boards and any board where you collect bug reports or support
 issues. No setup: it reads your existing columns and updates.
 
+Help and setup guide: https://r40476624-alt.github.io/bug-checker-site/monday/help.html
+
 **Privacy:** the app runs inside monday.com in your browser. It does not send your board
 data to any outside server and does not store it.
 
@@ -41,7 +43,13 @@ data to any outside server and does not store it.
 - Faster triage: weak reports surface at the top
 - Consistent bug reports across QA, support and product
 
-## Screenshots to capture
+## Graphics (ready in `listing-assets/`)
+
+- App icon 192×192: `app-icon-192.png`
+- App card 592×348: `app-card-592x348.png`
+- Gallery 1920×960: `gallery-1…3-1920x960.png`
+
+## Screenshots to capture (old notes)
 
 1. Item view on an incomplete report (score 65, three items missing) — `?demo=item`
 2. Board view sorted by score — `?demo=board`
